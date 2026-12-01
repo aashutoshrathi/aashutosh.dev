@@ -4,13 +4,13 @@ import { useLocation } from "@gatsbyjs/reach-router"
 import gsap from "gsap"
 import { createPortal } from "react-dom"
 import { FiArrowUpRight } from "react-icons/fi"
-import { useIsomorphicLayoutEffect } from "usehooks-ts"
 
 import {
   cachedFaviconPath,
   linkPreviewKey,
   loadLinkPreviews,
   shouldReduceMotion,
+  useIsomorphicLayoutEffect,
 } from "@utils"
 
 import type { LinkPreviewData } from "@utils"

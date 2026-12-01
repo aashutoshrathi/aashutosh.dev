@@ -61,7 +61,9 @@ const BlogIndex: React.FC<BlogIndexProps> = ({ data }) => {
   return (
     <>
       <div className="py-8">
-        <h1 ref={headingRef} className="animate-init mb-8 text-4xl font-bold opacity-0 -translate-y-4">
+        <h1
+          ref={headingRef}
+          className="animate-init mb-8 text-4xl font-bold opacity-0 -translate-y-4">
           Blog
         </h1>
         <aside className="mb-10 flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800">
@@ -112,7 +114,6 @@ export const query = graphql`
     allMdx(sort: { frontmatter: { date: DESC } }) {
       nodes {
         id
-        excerpt
         fields {
           timeToRead
         }

@@ -4,7 +4,7 @@ import clsx from "clsx"
 import { GatsbyLinkProps, Link } from "gatsby"
 import { OutboundLink } from "gatsby-plugin-google-gtag"
 
-import { cachedFaviconPath } from "@utils"
+import { cachedFaviconPath, subscribeTheme } from "@utils"
 
 type AnimatedLinkProps = Omit<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -55,35 +55,46 @@ const getFaviconCandidates = (href: string, isDark: boolean): string[] => {
 const FAVICON_CACHE_KEY = "favicon-cache-v1"
 const FAVICON_TTL = 7 * 24 * 60 * 60 * 1000 // 1 week
 
-const getCachedFavicon = (host: string, isDark: boolean): string | null => {
+type FaviconCache = Record<string, { url: string; ts: number }>
+
+/* Parsed once per page instead of once per link */
+let faviconCache: FaviconCache | null = null
+
+const readFaviconCache = (): FaviconCache => {
+  if (faviconCache) return faviconCache
   try {
     const raw = localStorage.getItem(FAVICON_CACHE_KEY)
-    if (!raw) return null
-    const data = JSON.parse(raw) as Record<string, { url: string; ts: number }>
-    const key = `${host}:${isDark ? "dark" : "light"}`
-    const entry = data[key]
-    if (!entry) return null
-    if (Date.now() - entry.ts > FAVICON_TTL) {
-      delete data[key]
-      localStorage.setItem(FAVICON_CACHE_KEY, JSON.stringify(data))
-      return null
-    }
-    return entry.url
+    faviconCache = raw ? (JSON.parse(raw) as FaviconCache) : {}
   } catch {
+    faviconCache = {}
+  }
+  return faviconCache
+}
+
+const getCachedFavicon = (host: string, isDark: boolean): string | null => {
+  const data = readFaviconCache()
+  const key = `${host}:${isDark ? "dark" : "light"}`
+  const entry = data[key]
+  if (!entry) return null
+  if (Date.now() - entry.ts > FAVICON_TTL) {
+    delete data[key]
+    try {
+      localStorage.setItem(FAVICON_CACHE_KEY, JSON.stringify(data))
+    } catch {}
     return null
   }
+  return entry.url
 }
 
 const setCachedFavicon = (host: string, isDark: boolean, url: string) => {
+  const data = readFaviconCache()
+  const key = `${host}:${isDark ? "dark" : "light"}`
+  data[key] = { url, ts: Date.now() }
+  const now = Date.now()
+  for (const k of Object.keys(data)) {
+    if (now - data[k].ts > FAVICON_TTL) delete data[k]
+  }
   try {
-    const raw = localStorage.getItem(FAVICON_CACHE_KEY)
-    const data = raw ? (JSON.parse(raw) as Record<string, { url: string; ts: number }>) : {}
-    const key = `${host}:${isDark ? "dark" : "light"}`
-    data[key] = { url, ts: Date.now() }
-    const now = Date.now()
-    for (const k of Object.keys(data)) {
-      if (now - data[k].ts > FAVICON_TTL) delete data[k]
-    }
     localStorage.setItem(FAVICON_CACHE_KEY, JSON.stringify(data))
   } catch {}
 }
@@ -97,27 +108,7 @@ const EMOJI_FALLBACK: Record<string, string> = {
 
 const Favicon: React.FC<{ href: string }> = ({ href }) => {
   const [isDark, setIsDark] = React.useState(false)
-  React.useEffect(() => {
-    const update = () => {
-      const attr = typeof document !== "undefined" ? document.documentElement.getAttribute("data-theme") : null
-      if (attr === "dark" || attr === "light") {
-        setIsDark(attr === "dark")
-      } else if (typeof window !== "undefined" && window.matchMedia) {
-        setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches)
-      }
-    }
-    update()
-    const mq = typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)") : null
-    const observer = typeof MutationObserver !== "undefined" ? new MutationObserver(update) : null
-    if (typeof document !== "undefined" && observer) {
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] })
-    }
-    mq?.addEventListener?.("change", update)
-    return () => {
-      observer?.disconnect()
-      mq?.removeEventListener?.("change", update)
-    }
-  }, [])
+  React.useEffect(() => subscribeTheme(setIsDark), [])
 
   const candidates = React.useMemo(() => {
     const base = getFaviconCandidates(href, isDark)
@@ -145,7 +136,11 @@ const Favicon: React.FC<{ href: string }> = ({ href }) => {
       const url = new URL(href, "https://aashutosh.dev")
       const emoji = EMOJI_FALLBACK[url.hostname]
       if (emoji) {
-        return <span className="mr-1 inline-block align-middle text-xs">{emoji}</span>
+        return (
+          <span className="mr-1 inline-block align-middle text-xs">
+            {emoji}
+          </span>
+        )
       }
     } catch {}
     return null
@@ -154,7 +149,12 @@ const Favicon: React.FC<{ href: string }> = ({ href }) => {
     try {
       const url = new URL(href, "https://aashutosh.dev")
       const emoji = EMOJI_FALLBACK[url.hostname]
-      if (emoji) return <span className="mr-1 inline-block align-middle text-xs">{emoji}</span>
+      if (emoji)
+        return (
+          <span className="mr-1 inline-block align-middle text-xs">
+            {emoji}
+          </span>
+        )
     } catch {}
     return null
   }

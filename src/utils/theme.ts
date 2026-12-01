@@ -39,3 +39,58 @@ export const applyTheme = (theme: Theme, persist = true) => {
     }
   }
 }
+
+type ThemeListener = (isDark: boolean) => void
+
+const listeners = new Set<ThemeListener>()
+let observer: MutationObserver | null = null
+let media: MediaQueryList | null = null
+let isDark = false
+
+const readIsDark = (): boolean => {
+  if (typeof document === "undefined") return false
+  const attr = document.documentElement.getAttribute("data-theme")
+  if (attr === "dark" || attr === "light") return attr === "dark"
+  return typeof window !== "undefined" && window.matchMedia
+    ? window.matchMedia("(prefers-color-scheme: dark)").matches
+    : false
+}
+
+const notify = () => {
+  const next = readIsDark()
+  if (next === isDark) return
+  isDark = next
+  listeners.forEach((listener) => listener(next))
+}
+
+/**
+ * Watch the active theme without each subscriber owning its own observer.
+ * Every outbound link renders a favicon that swaps with the theme, so a page
+ * with twenty links would otherwise create twenty MutationObservers.
+ */
+export const subscribeTheme = (listener: ThemeListener): (() => void) => {
+  if (typeof window === "undefined") return () => {}
+
+  if (!observer) {
+    isDark = readIsDark()
+    observer = new MutationObserver(notify)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class"],
+    })
+    media = window.matchMedia("(prefers-color-scheme: dark)")
+    media.addEventListener("change", notify)
+  }
+
+  listeners.add(listener)
+  listener(isDark)
+
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size > 0) return
+    observer?.disconnect()
+    observer = null
+    media?.removeEventListener("change", notify)
+    media = null
+  }
+}

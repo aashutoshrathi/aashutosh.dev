@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react"
 
-import { StaticImage } from "gatsby-plugin-image"
 import { useGSAP } from "@gsap/react"
+import { StaticImage } from "gatsby-plugin-image"
 import gsap from "gsap"
 
 import { AnimatedLink, SEO } from "@components"
+
 import SpotifyNow from "../components/easter-eggs/spotify-now"
 
 const getGreeting = () => {
@@ -134,6 +135,9 @@ const IndexPage: React.FC = () => {
             layout="constrained"
             width={200}
             height={200}
+            sizes="200px"
+            loading="eager"
+            fetchPriority="high"
             className="rounded-lg"
           />
         </div>

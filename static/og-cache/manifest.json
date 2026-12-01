@@ -59,10 +59,25 @@
       "height": 300,
       "color": "#f8f8e8"
     },
+    "https://archive.is/": {
+      "title": "archive.is"
+    },
     "https://archive.org/details/microsoftencartapremiumedition2009": {
       "title": "Microsoft Encarta Premium Edition 2009 : Microsoft Corporation : Free Download, Borrow, and Streaming",
       "description": "Microsoft Encarta was a digital multimedia encyclopedia published by Microsoft Corporation from 1993 to 2009. Originally sold on CD-ROM or DVD, it was also...",
       "site": "Internet Archive"
+    },
+    "https://archive.ph/k5RyH": {
+      "title": "archive.ph"
+    },
+    "https://archive.ph/rUQxM": {
+      "title": "archive.ph"
+    },
+    "https://archive.ph/upxPn": {
+      "title": "archive.ph"
+    },
+    "https://archive.today/": {
+      "title": "archive.ph"
     },
     "https://arxiv.org/abs/1706.03762": {
       "title": "Attention Is All You Need",
@@ -989,6 +1004,15 @@
       "height": 315,
       "color": "#282848"
     },
+    "https://segment-anything.com/": {
+      "title": "AI Demos | Meta",
+      "description": "Try experimental demos featuring the latest AI research from Meta.",
+      "site": "Meta AI Demos",
+      "image": "/og-cache/b581fd95eb80.webp",
+      "width": 600,
+      "height": 338,
+      "color": "#080808"
+    },
     "https://seths.blog/": {
       "title": "Seth's Blog",
       "description": "Seth Godin's Blog on marketing, tribes and respect",
@@ -1006,6 +1030,14 @@
       "width": 600,
       "height": 258,
       "color": "#f8f8f8"
+    },
+    "https://sketchplanations.com/subscribe": {
+      "title": "Subscribe to Sketchplanations",
+      "description": "Weekly hand-drawn explanations of ideas from science, psychology, creativity and life. Click to read Sketchplanations, by Jono Hey, a Substack publication with tens of thousands of subscribers.",
+      "image": "/og-cache/4862eb8378f9.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#d8d8d8"
     },
     "https://sorcereroftea.com/punkpunk-a-to-z-of-punk-genres": {
       "title": "Different punk: A to Z of punk genres",
@@ -1110,6 +1142,14 @@
       "height": 300,
       "color": "#080808"
     },
+    "https://thenibble.substack.com/": {
+      "title": "The Nibble | Substack",
+      "description": "quick bits that keep you updated on tech, life, and memes. Click to read The Nibble, a Substack publication with hundreds of subscribers.",
+      "image": "/og-cache/51ba34de18fc.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#080808"
+    },
     "https://thumbnailtest.com/": {
       "title": "Run A/B Tests for YouTube Videos",
       "description": "Find out which thumbnail wins more clicks. Thumbnail Test is the #1 alternative to YouTube Test & Compare for thumbnails and titles.",
@@ -1118,6 +1158,14 @@
       "width": 600,
       "height": 338,
       "color": "#080808"
+    },
+    "https://tidyfirst.substack.com/p/90-of-my-skills-are-now-worth-0": {
+      "title": "90% of My Skills Are Now Worth $0",
+      "description": "...but the other 10% are worth 1000x",
+      "image": "/og-cache/14b945f45d28.webp",
+      "width": 583,
+      "height": 328,
+      "color": "#f8f8f8"
     },
     "https://toki.aashutosh.dev/": {
       "title": "Toki",
@@ -1152,6 +1200,15 @@
       "height": 263,
       "color": "#080808"
     },
+    "https://twitter.com/_workchronicles": {
+      "title": "Work Chronicles (@_workchronicles) on X",
+      "description": "Get your daily comic. Join the newsletter: https://t.co/GdmoIxjVH4",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/5cbc29fb5075.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#f8e8e8"
+    },
     "https://twitter.com/8priteshj/status/1647609527376683009?s=20": {
       "title": "Pritesh Jain (@8priteshj) on X",
       "description": "@rgiit888 Beautiful! BTW, this pattern in tree growth is called Crown shyness. It is a naturally occurring phenomenon in some tree species where the uppermost branches in a forest canopy avoid touching one another. The…",
@@ -1160,6 +1217,15 @@
       "width": 160,
       "height": 160,
       "color": "#b8c8e8"
+    },
+    "https://twitter.com/AashutoshRathi": {
+      "title": "Aashutosh (@AashutoshRathi) on X",
+      "description": "{ bakes 'n breaks } code 💼 @regieai | wrote https://t.co/ttD733APp5 | views my own 🫡",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/4356d05776c7.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#282838"
     },
     "https://twitter.com/AashutoshRathi/status/1639617444917518341": {
       "title": "Aashutosh (@AashutoshRathi) on X",
@@ -1170,6 +1236,33 @@
       "height": 160,
       "color": "#282838"
     },
+    "https://twitter.com/avtansk": {
+      "title": "Avtans Kumar (@avtansk) on X",
+      "description": "20 followers · 162 following. Joined May 2018. See the latest conversations with @avtansk",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/b2905b601fd9.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#c8d8d8"
+    },
+    "https://twitter.com/b0rk": {
+      "title": "🔎Julia Evans🔍 (@b0rk) on X",
+      "description": "find me on Mastodon or Bluesky",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/7e135f86d001.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#f8f8f8"
+    },
+    "https://twitter.com/Blr_ChessClub": {
+      "title": "Bangalore Chess Club (@Blr_ChessClub) on X",
+      "description": "Building a thriving chess community in the heart of Bangalore. OTB Tournaments & other events for players of all levels. Join us & make your next move!",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/41ec13adc7e4.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#384898"
+    },
     "https://twitter.com/chrisatmachine/status/1643752250752507906?t=54oXCt-ddwU1ZgpeAtW64Q&s=19": {
       "title": "Chris (@chrisatmachine) on X",
       "description": "Apparently the #Bitcoin whitepaper is hidden on all mac devices, you can check by opening this pdf: open /System/Library/Image\\ Capture/Devices/VirtualScanner.app/Contents/Resources/simpledoc.pdf",
@@ -1178,6 +1271,15 @@
       "width": 160,
       "height": 160,
       "color": "#c85838"
+    },
+    "https://twitter.com/dalequark": {
+      "title": "Dale Markowitz (@dalequark) on X",
+      "description": "writing and coding words in The Atlantic, WaPo, Nautilus, NYMag and beyond",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/970b537211f9.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#181818"
     },
     "https://twitter.com/george__mack/status/1649835213982408704?t=D90fYvYWhFvuCJCQC4xFmw&s=19": {
       "title": "George Mack (@george__mack) on X",
@@ -1188,6 +1290,15 @@
       "height": 376,
       "color": "#f8f8f8"
     },
+    "https://twitter.com/kamranahmedse": {
+      "title": "Kamran Ahmed (@kamranahmedse) on X",
+      "description": "Moved to @kamrify",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/45b1a54a66a2.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#080808"
+    },
     "https://twitter.com/karpathy/status/1647372603907280896?s=20": {
       "title": "Andrej Karpathy (@karpathy) on X",
       "description": "Fun weekend hack: https://t.co/l6uyNmrXmu 🎥Took all 11,768 movies since 1970 🧮Took each movie's Summary+Plot from Wikipedia, embedded it with OpenAI API (ada-002) 📃 Wrapped it up into a movie search/recommendation…",
@@ -1196,6 +1307,15 @@
       "width": 600,
       "height": 350,
       "color": "#080808"
+    },
+    "https://twitter.com/Kautukkundan": {
+      "title": "Kautuk | Conscious Engines (@Kautukkundan) on X",
+      "description": "Making small models do big things @c_engines | co-org MLX India | Fellow @lossfunk | backed by @a16z",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/c3f8a05c272c.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#181818"
     },
     "https://twitter.com/levelsio/status/1654455407916756992?s=20": {
       "title": "@levelsio (@levelsio) on X",
@@ -1241,6 +1361,15 @@
       "width": 600,
       "height": 450,
       "color": "#080818"
+    },
+    "https://twitter.com/t3dotgg": {
+      "title": "Theo (@t3dotgg) on X",
+      "description": "This account belongs to @theo",
+      "site": "X (formerly Twitter)",
+      "image": "/og-cache/6431605b66c4.webp",
+      "width": 160,
+      "height": 160,
+      "color": "#d8d8e8"
     },
     "https://twitter.com/TiyaTwts/status/1646219314788278277": {
       "title": "Tiya (@TiyaTwts) on X",
@@ -1435,6 +1564,15 @@
       "title": "Software Bill of Materials (SBOM) | CISA",
       "site": "Cybersecurity and Infrastructure Security Agency CISA"
     },
+    "https://www.coscreen.co/": {
+      "title": "Cloud Monitoring as a Service",
+      "description": "See metrics from all of your apps, tools & services in one place with Datadog’s cloud monitoring as a service solution. Try it for free.",
+      "site": "Datadog",
+      "image": "/og-cache/25cde7533993.webp",
+      "width": 600,
+      "height": 315,
+      "color": "#f8f8f8"
+    },
     "https://www.databricks.com/blog/2023/03/24/hello-dolly-democratizing-magic-chatgpt-open-models.html": {
       "title": "Hello Dolly: Democratizing the magic of ChatGPT with open models",
       "description": "Introducing 'Hello Dolly,' a project to democratize AI by integrating ChatGPT and open models, making advanced AI accessible to everyone.",
@@ -1446,6 +1584,14 @@
     },
     "https://www.datasciencecentral.com/will-coding-jobs-cease-to-exist-in-three-years": {
       "title": "TechTarget - Global Network of Information Technology Websites and Contributors"
+    },
+    "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers": {
+      "title": "ChatGPT Prompt Engineering for Developers",
+      "description": "Learn the fundamentals of prompt engineering for ChatGPT. Learn effective prompting, and how to use LLMs for summarizing, inferring, transforming, and expanding.",
+      "image": "/og-cache/ad6193ee7ef8.webp",
+      "width": 600,
+      "height": 314,
+      "color": "#a808e8"
     },
     "https://www.deepmind.com/blog/announcing-google-deepmind": {
       "title": "Announcing Google DeepMind",
@@ -1482,6 +1628,15 @@
       "width": 160,
       "height": 160,
       "color": "#f8f8e8"
+    },
+    "https://www.granola.so/": {
+      "title": "The AI Notepad for back-to-back meetings",
+      "description": "The AI notepad for back-to-back meetings. Notes, actions and memory. Without a meeting bot.",
+      "site": "Granola",
+      "image": "/og-cache/db5497b8d15b.webp",
+      "width": 600,
+      "height": 315,
+      "color": "#f8f8f8"
     },
     "https://www.greensoul.online/products/green-soul-elevate-multi-purpose-adjustable-table": {
       "title": "Height Adjustable Study Table – Elevate Electric Desk | Green Soul",

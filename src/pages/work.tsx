@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react"
 
-import GitHubCalendar from "react-github-calendar"
-import { Tooltip as ReactTooltip } from "react-tooltip"
-
 import {
   AnimatedLink,
   Contributions,
@@ -11,10 +8,43 @@ import {
   SEO,
 } from "@components"
 
+type CalendarComponent = React.ComponentType<{ monthsToShow: number }>
+
+/* Kept as constants so the link-preview cacher doesn't treat the API
+   endpoints as pages to fetch an Open Graph card for. */
+const GITHUB_API = "https://api.github.com"
+const CONTRIBUTIONS_API = "https://github-contributions-api.jogruber.de"
+
+const CalendarSkeleton: React.FC = () => (
+  <div
+    className="h-[146px] w-full max-w-[860px] animate-pulse rounded-lg bg-gray-100 dark:bg-slate-800"
+    role="status"
+    aria-label="Loading contribution graph"
+  />
+)
+
 const WorkPage: React.FC = () => {
   const [monthsToShow, setMonthsToShow] = useState(12)
+  const [Calendar, setCalendar] = useState<CalendarComponent | null>(null)
+
+  /*
+   * The contribution graph is a client-fetched widget that pulls in date-fns,
+   * tinycolor2 and react-tooltip (~45 kB gzipped). Import it after hydration
+   * so the page's own code and the GitHub requests are not blocked behind it.
+   */
+  useEffect(() => {
+    let cancelled = false
+    import("../components/github-calendar").then((mod) => {
+      if (!cancelled) setCalendar(() => mod.default)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
+    let frame = 0
+
     const calculateMonths = () => {
       const width = window.innerWidth
       const padding = 32 // Account for page padding
@@ -27,13 +57,20 @@ const WorkPage: React.FC = () => {
     }
 
     const updateMonths = () => {
-      setMonthsToShow(calculateMonths())
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        setMonthsToShow(calculateMonths())
+      })
     }
 
     updateMonths()
     window.addEventListener("resize", updateMonths)
 
-    return () => window.removeEventListener("resize", updateMonths)
+    return () => {
+      window.removeEventListener("resize", updateMonths)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   return (
@@ -41,8 +78,8 @@ const WorkPage: React.FC = () => {
       <div className="mx-auto mt-6 max-w-3xl px-2 text-center">
         <h1 className="text-3xl font-bold tracking-tight">Work &amp; Play</h1>
         <p className="mt-2 text-gray-600 dark:text-gray-300">
-          Code that shipped, games you can play tonight, and the commit graph
-          to prove I was there.
+          Code that shipped, games you can play tonight, and the commit graph to
+          prove I was there.
         </p>
         <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
           Want the short version?{" "}
@@ -53,35 +90,11 @@ const WorkPage: React.FC = () => {
         </p>
       </div>
       <div className="my-8 flex justify-center text-center overflow-x-auto">
-        <GitHubCalendar
-          username="aashutoshrathi"
-          fontSize={16}
-          blockSize={14}
-          hideColorLegend
-          hideTotalCount
-          transformData={(data) => {
-            if (monthsToShow < 12) {
-              const today = new Date()
-              const cutoffDate = new Date()
-              cutoffDate.setMonth(cutoffDate.getMonth() - monthsToShow)
-
-              // Find the Sunday on or before the cutoff date
-              const startSunday = new Date(cutoffDate)
-              startSunday.setDate(cutoffDate.getDate() - cutoffDate.getDay())
-
-              // Find the Saturday after today (end of current week)
-              const endSaturday = new Date(today)
-              endSaturday.setDate(today.getDate() + (6 - today.getDay()))
-
-              return data.filter((day) => {
-                const date = new Date(day.date)
-                return date >= startSunday && date <= endSaturday
-              })
-            }
-            return data
-          }}>
-          <ReactTooltip delayShow={10} className="custom-tooltip" />
-        </GitHubCalendar>
+        {Calendar ? (
+          <Calendar monthsToShow={monthsToShow} />
+        ) : (
+          <CalendarSkeleton />
+        )}
       </div>
       <FreeGames />
       <div className="mt-12">
@@ -99,4 +112,11 @@ const WorkPage: React.FC = () => {
 
 export default WorkPage
 
-export const Head = () => <SEO title="Work" />
+export const Head = () => (
+  <>
+    <SEO title="Work" />
+    {/* The page fetches from both as soon as it hydrates */}
+    <link rel="preconnect" href={GITHUB_API} />
+    <link rel="preconnect" href={CONTRIBUTIONS_API} />
+  </>
+)

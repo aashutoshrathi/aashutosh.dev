@@ -1,4 +1,5 @@
 export * from "./favicon"
+export * from "./hooks"
 export * from "./link-preview"
 export * from "./theme"
 
