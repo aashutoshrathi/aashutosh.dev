@@ -7,7 +7,7 @@ import { applyTheme, getCurrentTheme, lightHaptic, Theme } from "@utils"
 const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<Theme>("light")
 
-  /* Read the theme applied by /theme.js once mounted (avoids SSR mismatch) */
+  /* Read the theme applied by the inline theme script once mounted (avoids SSR mismatch) */
   useEffect(() => {
     setTheme(getCurrentTheme())
   }, [])

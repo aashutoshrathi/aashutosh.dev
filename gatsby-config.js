@@ -176,7 +176,8 @@ module.exports = {
         directives: {
           "script-src":
             "'self' *.cloudfront.net unpkg.com www.google-analytics.com www.googletagmanager.com 'unsafe-inline'",
-          "style-src": "'self' fonts.googleapis.com fonts.gstatic.com 'unsafe-inline'",
+          "style-src":
+            "'self' fonts.googleapis.com fonts.gstatic.com 'unsafe-inline'",
           "img-src": "'self' data: blob: https: i.scdn.co",
           "font-src": "'self' data: fonts.googleapis.com fonts.gstatic.com",
           "worker-src": "'self' blob: data:",
@@ -199,6 +200,13 @@ module.exports = {
             "X-Content-Type-Options: nosniff",
             "Referrer-Policy: no-referrer-when-downgrade",
           ],
+          /* Content-addressed hover-card art never changes under a name */
+          "/og-cache/*.webp": [
+            "Cache-Control: public, max-age=31536000, immutable",
+          ],
+          /* The manifest grows as links are added, so keep it short */
+          "/og-cache/manifest.json": ["Cache-Control: public, max-age=3600"],
+          "/favicons/*": ["Cache-Control: public, max-age=604800"],
         },
       },
     },

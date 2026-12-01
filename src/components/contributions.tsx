@@ -10,6 +10,7 @@ import { Contribution } from "../types"
 const GITHUB_USERNAME = "aashutoshrathi"
 const CONTRIBUTIONS_URL = `https://api.github.com/search/issues?q=type:pr+is:merged+author:${GITHUB_USERNAME}+-user:${GITHUB_USERNAME}&sort=updated&order=desc&per_page=8`
 const CACHE_KEY = "github-contributions"
+const CACHE_TTL = 60 * 60 * 1000 // 1 hour
 
 const repoFullName = (repositoryUrl: string): string =>
   repositoryUrl.replace("https://api.github.com/repos/", "")
@@ -22,12 +23,20 @@ const formatMergedAt = (mergedAt?: string | null): string | null => {
   })
 }
 
-const loadCache = (): Contribution[] | null => {
+type ContributionsCache = { data: Contribution[]; ts: number }
+
+const loadCache = (): { data: Contribution[]; fresh: boolean } | null => {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed as Contribution[]
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    /* Older entries were a bare array; treat them as stale so they migrate */
+    if (Array.isArray(parsed)) {
+      return { data: parsed as Contribution[], fresh: false }
+    }
+    if (parsed && Array.isArray(parsed.data)) {
+      const cache = parsed as ContributionsCache
+      return { data: cache.data, fresh: Date.now() - cache.ts < CACHE_TTL }
     }
   } catch {}
   return null
@@ -35,17 +44,21 @@ const loadCache = (): Contribution[] | null => {
 
 const saveCache = (data: Contribution[]) => {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data))
+    const cache: ContributionsCache = { data, ts: Date.now() }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache))
   } catch {}
 }
 
 const Contributions: React.FC = () => {
-  const [contributions, setContributions] = useState<Contribution[] | null>(null)
+  const [contributions, setContributions] = useState<Contribution[] | null>(
+    null
+  )
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const cached = loadCache()
-    if (cached) setContributions(cached)
+    if (cached) setContributions(cached.data)
+    if (cached?.fresh) return
 
     fetchData<{ items: Contribution[] }>(CONTRIBUTIONS_URL)
       .then((data) => {

@@ -4,8 +4,9 @@ import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 
 import { AnimatedLink, SEO } from "@components"
-import ChessWidget from "../components/easter-eggs/chess-widget"
 import { shouldReduceMotion } from "@utils"
+
+import ChessWidget from "../components/easter-eggs/chess-widget"
 
 const LAST_UPDATED = "October 2026"
 
@@ -61,15 +62,19 @@ const NowPage: React.FC = () => {
             toki
           </AnimatedLink>{" "}
           <img
+            loading="lazy"
+            decoding="async"
             alt="GitHub Release"
             src="https://img.shields.io/github/v/release/aashutoshrathi/toki?style=flat&label=release&color=2563eb"
             className="inline align-text-bottom"
           />{" "}
           - native macOS menu bar app for every AI coding agent you run. Tracks
           usage and spend across Claude Code, Codex, Cursor and more, with live
-          sessions and <AnimatedLink href="https://rc.toki.aashutosh.dev">
+          sessions and{" "}
+          <AnimatedLink href="https://rc.toki.aashutosh.dev">
             universal remote control
-          </AnimatedLink> (
+          </AnimatedLink>{" "}
+          (
           <AnimatedLink href="https://github.com/aashutoshrathi/homebrew-tap">
             Homebrew tap
           </AnimatedLink>
@@ -80,6 +85,8 @@ const NowPage: React.FC = () => {
             quietest
           </AnimatedLink>{" "}
           <img
+            loading="lazy"
+            decoding="async"
             alt="GitHub Release"
             src="https://img.shields.io/github/v/release/aashutoshrathi/quietest?style=flat&label=release&color=2563eb"
             className="inline align-text-bottom"
@@ -112,6 +119,8 @@ const NowPage: React.FC = () => {
         <>
           <strong>M3 - Money MicroManager</strong>{" "}
           <img
+            loading="lazy"
+            decoding="async"
             alt="WIP"
             src="https://img.shields.io/badge/WIP-64748b?style=flat"
             className="inline align-text-bottom"
@@ -123,6 +132,8 @@ const NowPage: React.FC = () => {
             Upright Services
           </AnimatedLink>{" "}
           <img
+            loading="lazy"
+            decoding="async"
             alt="WIP"
             src="https://img.shields.io/badge/WIP-64748b?style=flat"
             className="inline align-text-bottom"
@@ -161,7 +172,9 @@ const NowPage: React.FC = () => {
     <>
       <div className="mx-auto max-w-3xl px-4 py-8">
         <div className="mb-12">
-          <h1 ref={headingRef} className="animate-init mb-4 text-4xl font-bold opacity-0 -translate-y-3">
+          <h1
+            ref={headingRef}
+            className="animate-init mb-4 text-4xl font-bold opacity-0 -translate-y-3">
             Now
           </h1>
           <p className="text-lg leading-relaxed opacity-90">

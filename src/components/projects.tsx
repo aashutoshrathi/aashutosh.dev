@@ -2,27 +2,35 @@ import React, { useEffect, useRef, useState } from "react"
 
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
-import { useMediaQuery } from "usehooks-ts"
 
-import { fetchData, shouldReduceMotion } from "@utils"
+import { fetchData, shouldReduceMotion, useMediaQuery } from "@utils"
 
 import { Project } from "../types"
 import ProjectCard from "./project-card"
 
 const GITHUB_USERNAME = "aashutoshrathi"
-const PROJECTS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&type=owner&sort=pushed&direction=desc`
+const PROJECTS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=50&type=owner&sort=pushed&direction=desc`
 const MAX_PROJECTS = 10
 const CACHE_KEY = "github-projects"
+const CACHE_TTL = 60 * 60 * 1000 // 1 hour
 
 /* Repos that shouldn't show up as projects (e.g. the profile README) */
 const EXCLUDED_REPOS = new Set([GITHUB_USERNAME, "homebrew-tap"])
 
-const loadProjectsCache = (): Project[] | null => {
+type ProjectsCache = { data: Project[]; ts: number }
+
+const loadProjectsCache = (): { data: Project[]; fresh: boolean } | null => {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed)) return parsed as Project[]
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    /* Older entries were a bare array; treat them as stale so they migrate */
+    if (Array.isArray(parsed)) {
+      return { data: parsed as Project[], fresh: false }
+    }
+    if (parsed && Array.isArray(parsed.data)) {
+      const cache = parsed as ProjectsCache
+      return { data: cache.data, fresh: Date.now() - cache.ts < CACHE_TTL }
     }
   } catch {}
   return null
@@ -30,7 +38,8 @@ const loadProjectsCache = (): Project[] | null => {
 
 const saveProjectsCache = (data: Project[]) => {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(data))
+    const cache: ProjectsCache = { data, ts: Date.now() }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache))
   } catch {}
 }
 
@@ -134,7 +143,8 @@ const DUMMY_PROJECTS: Project[] = [
   {
     id: 999999001,
     name: "dig",
-    description: "Search companion for nibbles.dev - dig through bite-sized notes, fast and offline-friendly.",
+    description:
+      "Search companion for nibbles.dev - dig through bite-sized notes, fast and offline-friendly.",
     language: "TypeScript",
     html_url: "https://github.com/the-nibble/dig",
     homepage: "https://dig.nibbles.dev",
@@ -148,9 +158,11 @@ const Projects: React.FC = () => {
   const projectsRef = useRef<HTMLElement | null>(null)
   const isDesktop = useMediaQuery("(min-width: 768px)")
 
-  const displayedProjects = projects
-    ? sortProjects(projects, sortBy).slice(0, MAX_PROJECTS)
-    : null
+  const displayedProjects = React.useMemo(
+    () =>
+      projects ? sortProjects(projects, sortBy).slice(0, MAX_PROJECTS) : null,
+    [projects, sortBy]
+  )
 
   useGSAP(
     () => {
@@ -181,7 +193,8 @@ const Projects: React.FC = () => {
 
   useEffect(() => {
     const cached = loadProjectsCache()
-    if (cached) setProjects(cached)
+    if (cached) setProjects(cached.data)
+    if (cached?.fresh) return
 
     fetchData<Project[]>(PROJECTS_URL)
       .then((repos) => {

@@ -7,14 +7,6 @@ import { shouldReduceMotion } from "@utils"
 const ScrollToTop = () => {
   const [isVisible, setIsVisible] = useState(false)
 
-  const toggleVisibility = () => {
-    if (window.pageYOffset > 300) {
-      setIsVisible(true)
-    } else {
-      setIsVisible(false)
-    }
-  }
-
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
@@ -23,10 +15,23 @@ const ScrollToTop = () => {
   }
 
   useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility)
+    let frame = 0
+
+    /* One state update per frame at most, and only when the answer changes */
+    const toggleVisibility = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        setIsVisible(window.scrollY > 300)
+      })
+    }
+
+    window.addEventListener("scroll", toggleVisibility, { passive: true })
+    toggleVisibility()
 
     return () => {
       window.removeEventListener("scroll", toggleVisibility)
+      if (frame) cancelAnimationFrame(frame)
     }
   }, [])
 

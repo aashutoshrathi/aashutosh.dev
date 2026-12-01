@@ -1,0 +1,13 @@
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: true
+  es5-ext: true
+  gatsby: true
+  gatsby-cli: true
+  lmdb: true
+  msgpackr-extract: true
+  sharp: true
+# Gatsby's generated .cache imports its own dependencies by bare specifier,
+# which only resolves when they are public-hoisted to the root node_modules.
+shamefullyHoist: true
