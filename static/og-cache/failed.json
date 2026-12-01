@@ -11,26 +11,6 @@
     "reason": "HTTP 404",
     "since": "2026-10-25"
   },
-  "https://archive.is/": {
-    "reason": "HTTP 429",
-    "since": "2026-10-25"
-  },
-  "https://archive.ph/k5RyH": {
-    "reason": "HTTP 429",
-    "since": "2026-10-25"
-  },
-  "https://archive.ph/rUQxM": {
-    "reason": "HTTP 429",
-    "since": "2026-10-25"
-  },
-  "https://archive.ph/upxPn": {
-    "reason": "HTTP 429",
-    "since": "2026-10-25"
-  },
-  "https://archive.today/": {
-    "reason": "HTTP 429",
-    "since": "2026-10-25"
-  },
   "https://blog.bettersheets.co/simply-email-yourself-from-a-google-sheet": {
     "reason": "HTTP 403",
     "since": "2026-10-25"
@@ -75,19 +55,11 @@
     "reason": "ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR",
     "since": "2026-10-25"
   },
-  "https://segment-anything.com/": {
-    "reason": "ENOTFOUND",
-    "since": "2026-10-25"
-  },
   "https://segment-anything.com/demo": {
     "reason": "ENOTFOUND",
     "since": "2026-10-25"
   },
   "https://serverfault.com/questions/795467/what-is-the-purpose-of-the-well-known-folder": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://sketchplanations.com/subscribe": {
     "reason": "HTTP 403",
     "since": "2026-10-25"
   },
@@ -97,50 +69,6 @@
   },
   "https://statusline.aashutosh.dev/": {
     "reason": "not a page (application/x-sh)",
-    "since": "2026-10-25"
-  },
-  "https://thenibble.substack.com/": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://tidyfirst.substack.com/p/90-of-my-skills-are-now-worth-0": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/_workchronicles": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/AashutoshRathi": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/avtansk": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/b0rk": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/Blr_ChessClub": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/dalequark": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/kamranahmedse": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/Kautukkundan": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://twitter.com/t3dotgg": {
-    "reason": "HTTP 403",
     "since": "2026-10-25"
   },
   "https://vercel.com/templates/next.js/postgres-pgvector": {
@@ -167,20 +95,8 @@
     "reason": "HTTP 404",
     "since": "2026-10-25"
   },
-  "https://www.coscreen.co/": {
-    "reason": "ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE",
-    "since": "2026-10-25"
-  },
-  "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers": {
-    "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
   "https://www.forbes.com/sites/konstantinebuhler/2023/04/11/ai-50-2023-generative-ai-trends?sh=229afd3e7c0e": {
     "reason": "HTTP 403",
-    "since": "2026-10-25"
-  },
-  "https://www.granola.so/": {
-    "reason": "no usable title",
     "since": "2026-10-25"
   },
   "https://www.ndtv.com/feature/mark-zuckerberg-wins-gold-and-silver-medals-in-his-first-jiu-jitsu-tournament-see-pics-4012857": {
