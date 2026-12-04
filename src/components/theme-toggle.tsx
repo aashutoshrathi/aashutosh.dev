@@ -2,15 +2,16 @@ import React, { useEffect, useState } from "react"
 
 import { FaMoon, FaSun } from "react-icons/fa"
 
-import { applyTheme, getCurrentTheme, lightHaptic, Theme } from "@utils"
+import { applyTheme, lightHaptic, subscribeTheme, Theme } from "@utils"
 
 const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<Theme>("light")
 
-  /* Read the theme applied by the inline theme script once mounted (avoids SSR mismatch) */
-  useEffect(() => {
-    setTheme(getCurrentTheme())
-  }, [])
+  /* Follow the theme applied by the inline script and by the palette */
+  useEffect(
+    () => subscribeTheme((isDark) => setTheme(isDark ? "dark" : "light")),
+    []
+  )
 
   const toggleTheme = () => {
     const nextTheme: Theme = theme === "dark" ? "light" : "dark"
