@@ -1,12 +1,13 @@
 import React, { useEffect } from "react"
 
-import { Footer, Header, ScrollToTop } from "@components"
+import { CommandPalette, Footer, Header, ScrollToTop } from "@components"
+import { applyTheme, getStoredTheme } from "@utils"
+
 import ConsoleArt from "./easter-eggs/console-art"
 import KonamiMatrix from "./easter-eggs/konami-matrix"
 import MidnightOwl from "./easter-eggs/midnight-owl"
 import VimNavigator from "./easter-eggs/vim-navigator"
 import LinkPreview from "./link-preview"
-import { applyTheme, getStoredTheme } from "@utils"
 
 export interface LayoutProps {
   children: React.ReactNode
@@ -42,6 +43,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <Footer />
       <ScrollToTop />
       <LinkPreview />
+      <CommandPalette />
     </div>
   )
 }
