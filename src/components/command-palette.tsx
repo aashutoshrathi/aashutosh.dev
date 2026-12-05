@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 
+import { useLocation } from "@gatsbyjs/reach-router"
 import { graphql, navigate, useStaticQuery } from "gatsby"
 import { createPortal } from "react-dom"
 import {
@@ -227,6 +228,8 @@ const CommandPalette: React.FC = () => {
   const inputRef = useRef<HTMLInputElement | null>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
   const activeRef = useRef<HTMLButtonElement | null>(null)
+  const skipFocusRestore = useRef(false)
+  const { pathname } = useLocation()
 
   const posts = useMemo<PaletteItem[]>(
     () =>
@@ -257,13 +260,25 @@ const CommandPalette: React.FC = () => {
     )
   }, [items, query])
 
-  const close = () => {
+  const grouped = useMemo(() => {
+    let index = 0
+    return GROUPS.map((group) => {
+      const groupItems = filtered
+        .filter((item) => item.group === group)
+        .map((item) => ({ item, index: index++ }))
+      return { group, items: groupItems }
+    }).filter((entry) => entry.items.length > 0)
+  }, [filtered])
+
+  const close = (restoreFocus = true) => {
+    skipFocusRestore.current = !restoreFocus
     setOpen(false)
     setQuery("")
     setActive(0)
   }
 
   const openPalette = () => {
+    skipFocusRestore.current = false
     setProjects(loadProjectItems())
     setQuery("")
     setActive(0)
@@ -272,7 +287,12 @@ const CommandPalette: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      ) {
         event.preventDefault()
         if (open) close()
         else openPalette()
@@ -281,17 +301,8 @@ const CommandPalette: React.FC = () => {
       if (event.key === "Escape" && open) close()
     }
 
-    const onPalette = () => {
-      if (open) close()
-      else openPalette()
-    }
-
     window.addEventListener("keydown", onKeyDown)
-    window.addEventListener("aashutosh:palette", onPalette)
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-      window.removeEventListener("aashutosh:palette", onPalette)
-    }
+    return () => window.removeEventListener("keydown", onKeyDown)
   }, [open])
 
   useEffect(() => {
@@ -303,9 +314,19 @@ const CommandPalette: React.FC = () => {
     return () => {
       window.clearTimeout(id)
       document.body.style.overflow = previousOverflow
-      previousFocus.current?.focus?.()
+      if (!skipFocusRestore.current) previousFocus.current?.focus?.()
+      skipFocusRestore.current = false
     }
   }, [open])
+
+  /* Back/Forward while open should not leave the dialog on the new route */
+  useEffect(() => {
+    if (!open) return
+    skipFocusRestore.current = true
+    setOpen(false)
+    setQuery("")
+    setActive(0)
+  }, [pathname])
 
   useEffect(() => {
     activeRef.current?.scrollIntoView({ block: "nearest" })
@@ -318,16 +339,19 @@ const CommandPalette: React.FC = () => {
   if (!open || typeof document === "undefined") return null
 
   const run = (item: PaletteItem) => {
-    close()
+    const isNavigation = item.group === "Pages" || item.group === "Posts"
+    close(!isNavigation)
     item.run()
   }
 
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault()
+      if (!filtered.length) return
       setActive((current) => Math.min(current + 1, filtered.length - 1))
     } else if (event.key === "ArrowUp") {
       event.preventDefault()
+      if (!filtered.length) return
       setActive((current) => Math.max(current - 1, 0))
     } else if (event.key === "Enter") {
       event.preventDefault()
@@ -349,6 +373,9 @@ const CommandPalette: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
+        onKeyDown={(event) => {
+          if (event.key === "Tab") event.preventDefault()
+        }}
         className="fade-in-up w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-950/20 dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
           <FiSearch className="size-4 shrink-0 text-slate-400" />
@@ -357,6 +384,11 @@ const CommandPalette: React.FC = () => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onInputKeyDown}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-results"
+            aria-activedescendant={filtered[active]?.id}
+            aria-autocomplete="list"
             aria-label="Search pages, posts, projects and actions"
             placeholder="Jump to a page, post, project, or action…"
             className="min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-50"
@@ -367,69 +399,75 @@ const CommandPalette: React.FC = () => {
         </div>
 
         <div
+          id="command-palette-results"
           role="listbox"
           aria-label="Command results"
           className="max-h-[60vh] overflow-y-auto px-2 py-2">
           {filtered.length === 0 && (
-            <p className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <p
+              role="presentation"
+              className="px-3 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nothing found for “{query}”.
             </p>
           )}
 
-          {GROUPS.map((group) => {
-            const groupItems = filtered.filter((item) => item.group === group)
-            if (!groupItems.length) return null
-            return (
-              <div key={group} className="mb-1">
-                <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                  {group}
-                </p>
-                {groupItems.map((item) => {
-                  const index = filtered.indexOf(item)
-                  const isActive = index === active
-                  return (
-                    <button
-                      key={item.id}
-                      ref={isActive ? activeRef : undefined}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      onMouseEnter={() => setActive(index)}
-                      onClick={() => run(item)}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+          {grouped.map(({ group, items: groupItems }) => (
+            <div
+              key={group}
+              role="group"
+              aria-labelledby={`palette-group-${group.toLowerCase()}`}
+              className="mb-1">
+              <p
+                id={`palette-group-${group.toLowerCase()}`}
+                className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                {group}
+              </p>
+              {groupItems.map(({ item, index }) => {
+                const isActive = index === active
+                return (
+                  <button
+                    key={item.id}
+                    id={item.id}
+                    ref={isActive ? activeRef : undefined}
+                    type="button"
+                    role="option"
+                    tabIndex={-1}
+                    aria-selected={isActive}
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => run(item)}
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                      isActive
+                        ? "bg-blue-50 text-blue-900 dark:bg-slate-800 dark:text-slate-50"
+                        : "text-slate-700 dark:text-slate-300"
+                    }`}>
+                    <span
+                      className={`shrink-0 ${
                         isActive
-                          ? "bg-blue-50 text-blue-900 dark:bg-slate-800 dark:text-slate-50"
-                          : "text-slate-700 dark:text-slate-300"
+                          ? "text-blue-600 dark:text-blue-400"
+                          : "text-slate-400"
                       }`}>
-                      <span
-                        className={`shrink-0 ${
-                          isActive
-                            ? "text-blue-600 dark:text-blue-400"
-                            : "text-slate-400"
-                        }`}>
-                        {item.icon}
+                      {item.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">
+                        {item.title}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">
-                          {item.title}
+                      {item.subtitle && (
+                        <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                          {item.subtitle}
                         </span>
-                        {item.subtitle && (
-                          <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
-                            {item.subtitle}
-                          </span>
-                        )}
-                      </span>
-                      <FiArrowUpRight
-                        className={`size-3.5 shrink-0 transition-opacity ${
-                          isActive ? "opacity-100" : "opacity-0"
-                        }`}
-                      />
-                    </button>
-                  )
-                })}
-              </div>
-            )
-          })}
+                      )}
+                    </span>
+                    <FiArrowUpRight
+                      className={`size-3.5 shrink-0 transition-opacity ${
+                        isActive ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  </button>
+                )
+              })}
+            </div>
+          ))}
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400 dark:border-slate-800 dark:text-slate-500">
