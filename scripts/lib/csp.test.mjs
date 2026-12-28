@@ -46,10 +46,13 @@ test("builds a strict CSP without unsafe-inline or unused script CDNs", () => {
   assert.match(gaCsp, /connect-src[^;]*https:\/\/stats\.g\.doubleclick\.net/)
 })
 
-test("injects or replaces Content-Security-Policy inside the /* block", () => {
+test("injects or replaces Content-Security-Policy and drops legacy headers inside /*", () => {
   const initial = [
     "/*",
     "  X-Frame-Options: DENY",
+    "  X-XSS-Protection: 1; mode=block",
+    "  Feature-Policy: sync-xhr 'self'",
+    "  Upgrade-Insecure-Requests: 1",
     "/favicons/*",
     "  Content-Security-Policy: sandbox",
     "",

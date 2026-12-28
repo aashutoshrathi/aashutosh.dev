@@ -176,17 +176,6 @@ module.exports = {
             "X-Content-Type-Options: nosniff",
             "Referrer-Policy: same-origin",
           ],
-          /* Content-addressed hover-card art never changes under a name */
-          "/og-cache/*.webp": [
-            "Cache-Control: public, max-age=31536000, immutable",
-          ],
-          /* The manifest grows as links are added, so keep it short */
-          "/og-cache/manifest.json": ["Cache-Control: public, max-age=3600"],
-          /* Sandbox third-party cached icons so they can never run script on-origin */
-          "/favicons/*": [
-            "Cache-Control: public, max-age=604800",
-            "Content-Security-Policy: sandbox",
-          ],
         },
       },
     },

@@ -106,7 +106,7 @@ export const buildCspHeader = (
 
 /**
  * Writes or replaces the Content-Security-Policy line in the global `/*`
- * block of a Netlify `_headers` file.
+ * block of a Netlify `_headers` file and drops deprecated legacy headers.
  */
 export const injectCspHeader = (headersContent, cspValue) => {
   const lines = headersContent.split(/\r?\n/)
@@ -119,18 +119,19 @@ export const injectCspHeader = (headersContent, cspValue) => {
   }
 
   let endIdx = starIdx + 1
-  let existingIdx = -1
+  const filtered = []
   while (endIdx < lines.length && /^\s+/.test(lines[endIdx])) {
-    if (/^\s+Content-Security-Policy\s*:/i.test(lines[endIdx])) {
-      existingIdx = endIdx
+    const line = lines[endIdx]
+    if (
+      !/^\s+(Content-Security-Policy|X-XSS-Protection|Feature-Policy|Upgrade-Insecure-Requests)\s*:/i.test(
+        line
+      )
+    ) {
+      filtered.push(line)
     }
     endIdx++
   }
 
-  if (existingIdx !== -1) {
-    lines[existingIdx] = headerLine
-  } else {
-    lines.splice(endIdx, 0, headerLine)
-  }
+  lines.splice(starIdx + 1, endIdx - (starIdx + 1), ...filtered, headerLine)
   return lines.join("\n").replace(/\s*$/, "\n")
 }
