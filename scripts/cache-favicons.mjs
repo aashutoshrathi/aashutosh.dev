@@ -2,6 +2,8 @@ import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
 
+import { fetchPublic, readBody } from "./lib/public-fetch.mjs"
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, "..")
 const outDir = path.join(root, "static", "favicons")
@@ -59,6 +61,8 @@ const HOSTS = [
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+const HTML_LIMIT = 500_000
+const ICON_LIMIT = 1_000_000
 
 // Sniff the real format from the bytes. The server's content-type lies often
 // enough (SPA fallbacks return text/html for /favicon.ico) that the header
@@ -101,14 +105,17 @@ const absolute = (href, base) => {
 const declaredIcons = async (host) => {
   const base = `https://${host}/`
   try {
-    const res = await fetch(base, {
-      redirect: "follow",
+    const res = await fetchPublic(base, {
       headers: { "user-agent": UA },
     })
-    if (!res.ok) return []
     const ct = res.headers.get("content-type") || ""
-    if (!ct.includes("html")) return []
-    const html = (await res.text()).slice(0, 200_000)
+    if (!res.ok || !ct.includes("html")) {
+      await res.body?.cancel()
+      return []
+    }
+    const html = (
+      await readBody(res, HTML_LIMIT, (chunk) => chunk.includes("</head>"))
+    ).toString("utf8")
     const head = html.split(/<\/head>/i)[0] || html
     const found = []
     for (const tag of head.match(/<link\b[^>]*>/gi) || []) {
@@ -120,10 +127,9 @@ const declaredIcons = async (host) => {
         parseInt(tag.match(/\bsizes\s*=\s*["']?(\d+)/i)?.[1] || "0", 10) || 0
       const isSvg = /image\/svg/i.test(tag) || /\.svg(\?|$)/i.test(href)
       const url = absolute(href, res.url || base)
-      if (url) found.push({ url, size, isSvg })
+      if (url && !isSvg) found.push({ url, size })
     }
-    // Prefer SVG (scales cleanly), then the largest declared raster.
-    found.sort((a, b) => Number(b.isSvg) - Number(a.isSvg) || b.size - a.size)
+    found.sort((a, b) => b.size - a.size)
     return found.map((f) => f.url)
   } catch {
     return []
@@ -131,9 +137,6 @@ const declaredIcons = async (host) => {
 }
 
 const WELL_KNOWN = (host) => [
-  `https://${host}/favicon.svg`,
-  `https://${host}/icon.svg`,
-  `https://${host}/icons/icon.svg`,
   `https://${host}/favicon.ico`,
   `https://${host}/favicon.png`,
   `https://${host}/apple-touch-icon.png`,
@@ -141,15 +144,17 @@ const WELL_KNOWN = (host) => [
 
 const tryFetch = async (url) => {
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
+    const res = await fetchPublic(url, {
       headers: { "user-agent": UA },
     })
-    if (!res.ok) return null
-    const buf = Buffer.from(await res.arrayBuffer())
+    if (!res.ok) {
+      await res.body?.cancel()
+      return null
+    }
+    const buf = await readBody(res, ICON_LIMIT)
     if (buf.length < 100) return null
     const ext = sniff(buf)
-    if (!ext) return null
+    if (!ext || ext === "svg") return null
     return { buf, ext, url }
   } catch {
     return null
