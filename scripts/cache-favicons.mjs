@@ -171,7 +171,7 @@ const fetchFavicon = async (host) => {
 }
 
 const cachedFile = (host) => {
-  for (const ext of ["svg", "png", "ico", "jpg", "gif", "webp"]) {
+  for (const ext of ["png", "ico", "jpg", "gif", "webp"]) {
     const p = path.join(outDir, `${host}.${ext}`)
     if (!fs.existsSync(p)) continue
     // A file already on disk may be a corrupt HTML/JSON body from an older

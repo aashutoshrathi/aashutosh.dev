@@ -166,47 +166,16 @@ module.exports = {
       },
     },
     {
-      resolve: `gatsby-plugin-csp`,
-      options: {
-        disableOnDev: true,
-        reportOnly: false,
-        mergeScriptHashes: false,
-        mergeStyleHashes: false,
-        mergeDefaultDirectives: true,
-        directives: {
-          "script-src":
-            "'self' *.cloudfront.net unpkg.com www.google-analytics.com www.googletagmanager.com 'unsafe-inline'",
-          "style-src":
-            "'self' fonts.googleapis.com fonts.gstatic.com 'unsafe-inline'",
-          "img-src": "'self' data: blob: https: i.scdn.co",
-          "font-src": "'self' data: fonts.googleapis.com fonts.gstatic.com",
-          "worker-src": "'self' blob: data:",
-          "connect-src":
-            "'self' api.github.com github-contributions-api.jogruber.de www.google-analytics.com stats.g.doubleclick.net www.googletagmanager.com api.spotify.com open.spotify.com api.chess.com",
-          "object-src": "'none'",
-        },
-      },
-    },
-    {
       resolve: "gatsby-plugin-netlify",
       options: {
+        mergeSecurityHeaders: false,
         headers: {
           "/*": [
-            "Feature-Policy: sync-xhr 'self'",
             "X-Frame-Options: DENY",
             "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload",
-            "Upgrade-Insecure-Requests: 1",
-            "X-XSS-Protection: 1; mode=block",
             "X-Content-Type-Options: nosniff",
-            "Referrer-Policy: no-referrer-when-downgrade",
+            "Referrer-Policy: same-origin",
           ],
-          /* Content-addressed hover-card art never changes under a name */
-          "/og-cache/*.webp": [
-            "Cache-Control: public, max-age=31536000, immutable",
-          ],
-          /* The manifest grows as links are added, so keep it short */
-          "/og-cache/manifest.json": ["Cache-Control: public, max-age=3600"],
-          "/favicons/*": ["Cache-Control: public, max-age=604800"],
         },
       },
     },
