@@ -25,6 +25,6 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
-      - run: node --test scripts/lib/public-fetch.test.mjs
+      - run: node --test scripts/lib/public-fetch.test.mjs scripts/lib/csp.test.mjs
       - run: pnpm type-check
       - run: pnpm build
