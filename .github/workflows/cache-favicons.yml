@@ -1,85 +1,52 @@
-name: Cache Favicons
+name: Refresh link cache
 
 on:
-  pull_request:
-    paths:
-      - "src/pages/index.tsx"
-      - "src/pages/blog.tsx"
-      - "src/pages/uses.tsx"
-      - "src/pages/now.tsx"
-      - "src/pages/work.tsx"
-      - "src/templates/blog-post.tsx"
-      - "src/components/free-games.tsx"
-      - "src/components/projects.tsx"
-      - "content/blog/**/*"
-      - "scripts/cache-favicons.mjs"
-      - "scripts/cache-og.mjs"
-      - "scripts/lib/og.mjs"
+  workflow_dispatch:
   push:
     branches: [master]
     paths:
-      - "src/pages/index.tsx"
-      - "src/pages/blog.tsx"
-      - "src/pages/uses.tsx"
-      - "src/pages/now.tsx"
-      - "src/pages/work.tsx"
-      - "src/templates/blog-post.tsx"
-      - "src/components/free-games.tsx"
-      - "src/components/projects.tsx"
-      - "content/blog/**/*"
+      - "src/**/*.ts"
+      - "src/**/*.tsx"
+      - "content/blog/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/cache-favicons.yml"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  cache-favicons:
+  refresh:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-      - uses: pnpm/action-setup@v4
+          persist-credentials: false
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
         with:
-          version: 10
-      - uses: actions/setup-node@v4
+          version: 10.34.10
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: pnpm
-      # Link previews resize og:images with sharp
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Cache favicons
-        run: node scripts/cache-favicons.mjs
-      - name: Cache link previews
-        run: node scripts/cache-og.mjs --retry-failed
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm cache:links
         env:
           OG_CACHE_BUDGET_MS: "600000"
-      - name: Check for new favicons or previews
-        id: check
+      - name: Check for cache changes
+        id: cache
         run: |
-          if [ -n "$(git status --porcelain static/favicons/ static/og-cache/)" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-            git status --short static/favicons/ static/og-cache/
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
+          if [ -n "$(git status --porcelain static/favicons static/og-cache)" ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            git status --short static/favicons static/og-cache
           fi
-      - name: Commit new favicons and previews
-        if: >-
-          steps.check.outputs.changed == 'true' &&
-          (github.event_name == 'push' ||
-           github.event.pull_request.head.repo.full_name == github.repository)
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add static/favicons/ static/og-cache/
-          git commit -m "chore: cache favicons and link previews for new links"
-          git push
-      - name: Comment on PR
-        if: steps.check.outputs.changed == 'true' && github.event_name == 'pull_request'
-        uses: peter-evans/create-or-update-comment@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.cache.outputs.changed == 'true'
         with:
-          issue-number: ${{ github.event.pull_request.number }}
-          body: "✨ Cached favicons and link previews for links added in this PR. They will be served from `/favicons/` and `/og-cache/` instead of live fetching."
+          name: link-cache
+          path: |
+            static/favicons/
+            static/og-cache/
+          retention-days: 14

@@ -11,11 +11,9 @@
 //   node scripts/cache-og.mjs --refresh        re-fetch everything
 //   node scripts/cache-og.mjs <url> [<url>…]   (re-)fetch just these links
 //
-// Network trouble never fails the build: a link that can't be fetched keeps
-// its previous entry (or simply gets no card) and is noted in failed.json.
-// Site builds skip those; CI passes --retry-failed so dead links get another
-// chance on every PR that touches links. Pages on this site are not fetched
-// here; gatsby-node.ts writes their cards from the build itself.
+// A link that can't be fetched keeps its previous entry, if available, and is
+// noted in failed.json. Cache refreshes can retry failed links. Netlify builds
+// consume the checked-in cache.
 
 import crypto from "crypto"
 import fs from "fs"
@@ -24,6 +22,7 @@ import { fileURLToPath } from "url"
 
 import { previewKey } from "../src/utils/preview-key.mjs"
 import { detectCharset, extractLinks, parseOg, sniffImage } from "./lib/og.mjs"
+import { fetchPublic, readBody } from "./lib/public-fetch.mjs"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, "..")
@@ -45,12 +44,10 @@ const UA_BROWSER =
 const UA_BOT =
   "Mozilla/5.0 (compatible; aashutosh.dev-link-preview/1.0; +https://aashutosh.dev)"
 
-const TIMEOUT_MS = 12_000
 const HTML_LIMIT = 1_500_000
 const IMAGE_LIMIT = 12_000_000
 const CONCURRENCY = 6
-// Netlify runs this before every build, so cap how long it may hold one up.
-// CI sets a longer budget; whatever is left over is fetched on the next run.
+// CI allows a longer budget for the cache refresh than a local run.
 const BUDGET_MS = Number(process.env.OG_CACHE_BUDGET_MS) || 120_000
 
 // Cards are 21rem wide, so 600px covers 2x screens. Art that is not clearly
@@ -125,10 +122,7 @@ const MAX_RETRIES = 3
 
 const politeFetch = async (url, init) => {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(url, {
-      ...init,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
+    const res = await fetchPublic(url, init)
     if (!RETRY_STATUSES.has(res.status) || attempt === MAX_RETRIES) return res
     res.body?.cancel().catch(() => {})
     const retryAfter = Number(res.headers.get("retry-after"))
@@ -138,29 +132,8 @@ const politeFetch = async (url, init) => {
   }
 }
 
-/** Read at most `limit` bytes, optionally stopping early once `done(chunk)`. */
-const readBody = async (res, limit, done) => {
-  const reader = res.body.getReader()
-  const chunks = []
-  let size = 0
-  try {
-    for (;;) {
-      const { done: end, value } = await reader.read()
-      if (end) break
-      const chunk = Buffer.from(value.buffer, value.byteOffset, value.length)
-      chunks.push(chunk)
-      size += chunk.length
-      if (size > limit || done?.(chunk)) break
-    }
-  } finally {
-    reader.cancel().catch(() => {})
-  }
-  return Buffer.concat(chunks)
-}
-
 const fetchPage = async (url, ua) => {
   const res = await politeFetch(url, {
-    redirect: "follow",
     headers: {
       "user-agent": ua,
       accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
@@ -197,7 +170,7 @@ const fetchOg = async (url) => {
     try {
       const { html, finalUrl } = await fetchPage(url, ua)
       const og = parseOg(html, finalUrl)
-      if (og) return { og, finalUrl, ua }
+      if (og) return { og, ua }
       lastError = new Error("no usable title")
     } catch (e) {
       lastError = e
@@ -211,21 +184,21 @@ const fetchOg = async (url) => {
 const toHex = ({ r, g, b }) =>
   `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`
 
-const cacheImage = async (imageUrl, referer, ua) => {
+const cacheImage = async (imageUrl, ua) => {
   const res = await politeFetch(imageUrl, {
-    redirect: "follow",
     headers: {
       "user-agent": ua,
       accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8",
-      referer,
     },
   })
   if (!res.ok) {
     res.body?.cancel().catch(() => {})
     throw httpError(res.status)
   }
-  const buf = await readBody(res, IMAGE_LIMIT)
-  if (buf.length > IMAGE_LIMIT) throw new PermanentError("too large")
+  const buf = await readBody(res, IMAGE_LIMIT).catch((error) => {
+    if (error instanceof RangeError) throw new PermanentError(error.message)
+    throw error
+  })
   // Raster formats only: no SVG (scriptable) and no ICO.
   if (!sniffImage(buf)) throw new PermanentError("unsupported format")
 
@@ -272,13 +245,13 @@ const cacheImage = async (imageUrl, referer, ua) => {
 }
 
 const buildEntry = async (url) => {
-  const { og, finalUrl, ua } = await fetchOg(url)
+  const { og, ua } = await fetchOg(url)
   const entry = { title: og.title }
   if (og.description) entry.description = og.description
   if (og.site) entry.site = og.site
   if (og.image) {
     try {
-      Object.assign(entry, await cacheImage(og.image, finalUrl, ua))
+      Object.assign(entry, await cacheImage(og.image, ua))
     } catch (e) {
       // An unusable image still leaves a good text card; a flaky one is worth
       // another try rather than caching the link without it for good.

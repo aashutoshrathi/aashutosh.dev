@@ -47,12 +47,14 @@
     "baseline-browser-mapping": "^2.11.21",
     "gatsby-plugin-postcss": "^6.15.0",
     "happy-dom": "^20.10.2",
+    "ipaddr.js": "^2.5.0",
     "postcss": "^8.5.6",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
-    "sharp": "0.32.6",
+    "sharp": "0.35.6",
     "tailwindcss": "^3.4.18",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "undici": "^7.30.5"
   },
   "keywords": [
     "gatsby",
@@ -60,7 +62,8 @@
   ],
   "license": "MIT",
   "scripts": {
-    "build": "node scripts/cache-favicons.mjs && node scripts/cache-og.mjs && GATSBY_EXPERIMENTAL_PAGE_BUILD_ON_DATA_CHANGES=true gatsby build",
+    "build": "GATSBY_EXPERIMENTAL_PAGE_BUILD_ON_DATA_CHANGES=true gatsby build",
+    "cache:links": "node scripts/cache-favicons.mjs && node scripts/cache-og.mjs --retry-failed",
     "dev": "gatsby develop",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
     "start": "pnpm run develop",
