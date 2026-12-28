@@ -15,6 +15,17 @@ const headersPath = path.join(publicDir, "_headers")
 const MAX_HEADER_BYTES = 7000
 
 const main = () => {
+  // Remove stale SVG favicons left behind when a build host caches public/.
+  const pubFaviconsDir = path.join(publicDir, "favicons")
+  if (fs.existsSync(pubFaviconsDir)) {
+    for (const file of fs.readdirSync(pubFaviconsDir)) {
+      if (file.endsWith(".svg")) {
+        fs.unlinkSync(path.join(pubFaviconsDir, file))
+        console.log(`Removed stale favicon ${file} from public/favicons`)
+      }
+    }
+  }
+
   if (!fs.existsSync(headersPath)) {
     throw new Error(`Expected Netlify headers file at ${headersPath}`)
   }
